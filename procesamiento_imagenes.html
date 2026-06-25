@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procesamiento de Imágenes &mdash; Visión Computacional &amp; Deep Learning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1c25;
+    --surface2: #23263b;
+    --border: #2d3148;
+    --text: #e3e5eb;
+    --text-dim: #9094a6;
+    --accent: #6c8cff;
+    --accent-dim: #4a6ae0;
+    --green: #4cce7a;
+    --orange: #f0a55a;
+    --pink: #e06c9f;
+    --cyan: #5ccfe6;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    line-height:1.7;
+    font-size:15px;
+  }
+
+  /* ─── scrollbar ─── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+  /* ─── layout ─── */
+  .container { max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  /* ─── nav ─── */
+  nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(15,17,23,.82); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  nav .container {
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  nav .logo { font-weight:700; font-size:1.1rem; letter-spacing:-.02em; color:var(--accent); }
+  nav ul { display:flex; gap:6px; list-style:none; }
+  nav ul a {
+    color:var(--text-dim); text-decoration:none; font-size:.82rem;
+    padding:6px 14px; border-radius:var(--radius-sm); transition:.2s;
+  }
+  nav ul a:hover { color:var(--text); background:var(--surface2); }
+
+  /* ─── hero ─── */
+  .hero {
+    padding:80px 0 60px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse 600px 400px at 50% 30%, rgba(108,140,255,.08), transparent);
+    pointer-events:none;
+  }
+  .hero h1 {
+    font-size:2.8rem; font-weight:700; letter-spacing:-.03em;
+    background:linear-gradient(135deg,var(--text) 40%,var(--accent));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero p {
+    margin-top:16px; font-size:1.05rem; color:var(--text-dim);
+    max-width:660px; margin-inline:auto;
+  }
+  .hero .tags {
+    margin-top:28px; display:flex; justify-content:center; flex-wrap:wrap; gap:8px;
+  }
+  .hero .tags span {
+    font-size:.75rem; padding:4px 14px; border-radius:20px;
+    border:1px solid var(--border); color:var(--text-dim);
+    background:var(--surface);
+  }
+
+  /* ─── sections ─── */
+  section { padding:56px 0; }
+  section+section { border-top:1px solid var(--border); }
+  h2 {
+    font-size:1.6rem; font-weight:600; letter-spacing:-.02em;
+    margin-bottom:8px;
+  }
+  h2 .sub {
+    display:block; font-size:.82rem; font-weight:400; color:var(--text-dim);
+    margin-top:4px; letter-spacing:0;
+  }
+  h3 {
+    font-size:1.1rem; font-weight:600; margin-top:28px; margin-bottom:10px;
+    color:var(--accent);
+  }
+  p { margin-bottom:14px; color:var(--text-dim); }
+  p strong, li strong { color:var(--text); font-weight:500; }
+
+  /* ─── cards ─── */
+  .card-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:16px; margin:20px 0;
+  }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 22px;
+    transition:border-color .2s, transform .15s;
+  }
+  .card:hover { border-color:var(--accent-dim); transform:translateY(-2px); }
+  .card .icon { font-size:1.4rem; margin-bottom:6px; }
+  .card h4 { font-size:.95rem; font-weight:600; margin-bottom:6px; }
+  .card p { font-size:.83rem; margin:0; }
+
+  /* ─── code ─── */
+  pre {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:16px 20px;
+    overflow-x:auto;
+    margin:16px 0;
+    font-size:.82rem;
+    line-height:1.55;
+  }
+  code {
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+    font-size:.82rem;
+  }
+  pre code { color:var(--cyan); }
+  .kw { color:var(--pink); }
+  .fn { color:var(--accent); }
+  .str { color:var(--green); }
+  .cm { color:var(--text-dim); font-style:italic; }
+  .op { color:var(--orange); }
+
+  /* ─── lists ─── */
+  ul, ol { margin:10px 0 14px 22px; color:var(--text-dim); }
+  li { margin-bottom:4px; }
+
+  /* ─── info box ─── */
+  .info {
+    background:var(--surface2); border-left:3px solid var(--accent);
+    border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+    padding:14px 18px; margin:16px 0; font-size:.88rem;
+  }
+  .info.warn { border-left-color:var(--orange); }
+  .info.tip { border-left-color:var(--green); }
+
+  /* ─── footer ─── */
+  footer {
+    border-top:1px solid var(--border);
+    text-align:center; padding:32px 0;
+    font-size:.82rem; color:var(--text-dim);
+  }
+
+  /* ─── responsive ─── */
+  @media (max-width:700px) {
+    .hero h1 { font-size:2rem; }
+    nav ul { display:none; }
+    .card-grid { grid-template-columns:1fr; }
+  }
+
+  /* ─── table ─── */
+  table {
+    width:100%; border-collapse:collapse; margin:16px 0; font-size:.88rem;
+  }
+  th, td {
+    text-align:left; padding:10px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  th { color:var(--text); font-weight:600; background:var(--surface); }
+  td { color:var(--text-dim); }
+  tr:hover td { background:var(--surface); }
+
+  /* ─── form ─── */
+  input[type=text], input[type=password] {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:10px 14px; color:var(--text); font-family:inherit; font-size:.9rem; width:100%;
+    outline:none; transition:border-color .2s;
+  }
+  input[type=text]:focus, input[type=password]:focus { border-color:var(--accent); }
+  .btn {
+    background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm);
+    padding:10px 24px; font-family:inherit; font-size:.9rem; font-weight:500;
+    cursor:pointer; transition:background .2s;
+  }
+  .btn:hover { background:var(--accent-dim); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  #gemini-output {
+    margin-top:16px; display:none;
+  }
+  #gemini-output img {
+    max-width:100%; border-radius:var(--radius); border:1px solid var(--border);
+  }
+  .gemini-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  }
+  @media (max-width:600px) { .gemini-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ═══ nav ═══ -->
+<nav>
+  <div class="container">
+    <span class="logo">&#9670; CV&middot;DL</span>
+    <ul>
+      <li><a href="#intro">Intro</a></li>
+      <li><a href="#opencv">OpenCV</a></li>
+      <li><a href="#cnn">CNN</a></li>
+      <li><a href="#modelos">Modelos</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#recursos">Recursos</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══ hero ═══ -->
+<header class="hero">
+  <div class="container">
+    <h1>Procesamiento de Im&aacute;genes<br>con Deep Learning</h1>
+    <p>Del filtro cl&aacute;sico en OpenCV hasta redes convolucionales, transformers y modelos fundacionales de visi&oacute;n artificial con PyTorch y Keras.</p>
+    <div class="tags">
+      <span>OpenCV</span><span>CNN</span><span>PyTorch</span><span>Keras</span>
+      <span>VGG</span><span>ResNet</span><span>YOLO</span><span>SAM</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ 1. Introducci&oacute;n ═══ -->
+<section id="intro">
+  <div class="container">
+    <h2>1. Introducci&oacute;n <span class="sub">De los p&iacute;xeles a la inteligencia</span></h2>
+    <p>
+      La <strong>visi&oacute;n por computadora</strong> busca dotar a las m&aacute;quinas de la capacidad de interpretar
+      el mundo visual. Lo que comenz&oacute; con operaciones manuales sobre matrices de p&iacute;xeles
+      &mdash;suavizado, detecci&oacute;n de bordes, umbralizaci&oacute;n&mdash; ha evolucionado hacia
+      arquitecturas profundas que aprenden representaciones jer&aacute;rquicas de forma aut&oacute;noma.
+    </p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">&#9632;</div>
+        <h4>Imagen digital</h4>
+        <p>Matriz 2D (escala de grises) o 3D (RGB) de valores entre 0 y 255. Cada p&iacute;xel es una muestra de intensidad lum&iacute;nica.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#9671;</div>
+        <h4>Procesamiento cl&aacute;sico</h4>
+        <p>Filtros hechos a mano: GaussianBlur, Canny, Hough, umbralizaci&oacute;n de Otsu, morfolog&iacute;a matem&aacute;tica.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#9638;</div>
+        <h4>Deep Learning</h4>
+        <p>Redes neuronales convolucionales (CNN), vision transformers (ViT), modelos fundacionales entrenados con millones de im&aacute;genes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ video entrevista Hinton ═══ -->
+<section style="padding:24px 0 40px">
+  <div class="container" style="text-align:center">
+    <h2 style="margin-bottom:4px">Entrevista: Geoffrey Hinton</h2>
+    <p style="font-size:.85rem; color:var(--text-dim); margin-bottom:18px">
+      Pionero del deep learning &mdash; Visi&oacute;n computacional y redes neuronales
+    </p>
+    <video controls style="max-width:100%; border-radius:var(--radius); border:1px solid var(--border); background:#000" width="800">
+      <source src="entrevistaHINTON.mp4" type="video/mp4">
+      Tu navegador no soporta el elemento de video.
+    </video>
+    <p style="margin-top:18px; margin-bottom:6px; font-size:.85rem; color:var(--text-dim); font-style:italic">&#9654; Reproduce el audio en espa&ntilde;ol</p>
+    <audio controls style="max-width:100%; width:800px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border)">
+      <source src="entrevistaHINTON_es.mp3" type="audio/mpeg">
+      Tu navegador no soporta el elemento de audio.
+    </audio>
+  </div>
+</section>
+
+<!-- ═══ 2. OpenCV ═══ -->
+<section id="opencv">
+  <div class="container">
+    <h2>2. OpenCV <span class="sub">La navaja suiza del procesamiento de im&aacute;genes</span></h2>
+    <p>
+      OpenCV (<em>Open Computer Vision</em>) es la biblioteca m&aacute;s utilizada para
+      procesamiento de im&aacute;genes en tiempo real. Ofrece cientos de algoritmos optimizados
+      en C/C++ con bindings para Python.
+    </p>
+
+    <h3>Operaciones fundamentales</h3>
+    <pre><code><span class="kw">import</span> cv2
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Lectura y escritura</span>
+img = cv2.imread(<span class="str">'imagen.jpg'</span>)                   <span class="cm"># BGR por defecto</span>
+img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)      <span class="cm"># convertir a RGB</span>
+cv2.imwrite(<span class="str">'salida.png'</span>, img)
+
+<span class="cm"># Redimensi&oacute;n y recorte</span>
+resized = cv2.resize(img, (224, 224))                <span class="cm"># &uacute;til para CNNs</span>
+crop = img[100:400, 50:350]                          <span class="cm"># slicing de numpy</span>
+
+<span class="cm"># Filtros cl&aacute;sicos</span>
+gray  = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+blur  = cv2.GaussianBlur(gray, (5,5), 0)
+edges = cv2.Canny(blur, 50, 150)                     <span class="cm"># detector de bordes</span>
+thresh = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)[1]</code></pre>
+
+    <h3>Detecci&oacute;n de objetos cl&aacute;sica</h3>
+    <pre><code><span class="cm"># Template matching</span>
+template = cv2.imread(<span class="str">'template.png'</span>, 0)
+result = cv2.matchTemplate(gray, template, cv2.TM_CCOEFF_NORMED)
+min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
+
+<span class="cm"># Buscar contornos</span>
+contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+cv2.drawContours(img_rgb, contours, -1, (0,255,0), 2)</code></pre>
+
+    <div class="info tip">
+      <strong>Tip:</strong> OpenCV lee en formato <strong>BGR</strong>, no RGB. Us&aacute;
+      <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code> antes de visualizar con matplotlib.
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 3. CNN ═══ -->
+<section id="cnn">
+  <div class="container">
+    <h2>3. Redes Convolucionales (CNN) <span class="sub">La arquitectura que revolucion&oacute; la visi&oacute;n</span></h2>
+    <p>
+      Las <strong>redes neuronales convolucionales</strong> apilan capas que aprenden filtros
+      cada vez m&aacute;s abstractos: bordes, texturas, partes de objetos y finalmente clases completas.
+    </p>
+
+    <h3>Componentes clave de una CNN</h3>
+    <ul>
+      <li><strong>Capa convolucional</strong> &mdash; aplica kernels aprendibles que recorren la imagen generando mapas de activaci&oacute;n.</li>
+      <li><strong>Funci&oacute;n de activaci&oacute;n</strong> &mdash; ReLU (rectified linear unit) introduce no-linealidad.</li>
+      <li><strong>Pooling</strong> &mdash; reduce la dimensionalidad espacial (max-pooling, average-pooling).</li>
+      <li><strong>Fully connected</strong> &mdash; clasifica la representaci&oacute;n vectorial extra&iacute;da.</li>
+    </ul>
+
+    <h3>CNN desde cero con PyTorch</h3>
+    <pre><code><span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="kw">class</span> <span class="fn">SimpleCNN</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, num_classes=10):
+        <span class="kw">super</span>().<span class="fn">__init__</span>()
+        self.conv1 = nn.Conv2d(3, 32, 3, padding=1)
+        self.bn1   = nn.BatchNorm2d(32)
+        self.conv2 = nn.Conv2d(32, 64, 3, padding=1)
+        self.bn2   = nn.BatchNorm2d(64)
+        self.pool  = nn.MaxPool2d(2)
+        self.fc1   = nn.Linear(64*8*8, 256)
+        self.fc2   = nn.Linear(256, num_classes)
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        x = self.pool(F.relu(self.bn1(self.conv1(x))))
+        x = self.pool(F.relu(self.bn2(self.conv2(x))))
+        x = x.view(x.size(0), -1)
+        x = F.relu(self.fc1(x))
+        x = self.fc2(x)
+        <span class="kw">return</span> x</code></pre>
+
+    <h3>CNN desde cero con Keras</h3>
+    <pre><code><span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers, models
+
+model = models.Sequential([
+    layers.Conv2D(32, (3,3), activation=<span class="str">'relu'</span>, input_shape=(32,32,3)),
+    layers.BatchNormalization(),
+    layers.MaxPooling2D(2),
+    layers.Conv2D(64, (3,3), activation=<span class="str">'relu'</span>),
+    layers.BatchNormalization(),
+    layers.MaxPooling2D(2),
+    layers.Flatten(),
+    layers.Dense(256, activation=<span class="str">'relu'</span>),
+    layers.Dense(10, activation=<span class="str">'softmax'</span>)
+])
+
+model.compile(optimizer=<span class="str">'adam'</span>,
+              loss=<span class="str">'sparse_categorical_crossentropy'</span>,
+              metrics=[<span class="str">'accuracy'</span>])</code></pre>
+  </div>
+</section>
+
+<!-- ═══ 4. Modelos pre-entrenados ═══ -->
+<section id="modelos">
+  <div class="container">
+    <h2>4. Modelos Pre-entrenados <span class="sub">Transfer learning &amp; modelos fundacionales</span></h2>
+    <p>
+      Entrenar una red desde cero requiere muchos datos y tiempo. El <strong>transfer learning</strong>
+      permite tomar un modelo ya entrenado en ImageNet (1.2M im&aacute;genes, 1000 clases) y
+      adaptarlo a nuestra tarea con pocas muestras.
+    </p>
+
+    <!-- VGG -->
+    <h3>VGG16 &amp; VGG19</h3>
+    <p>Arquitectura profunda pero simple: bloques de 3&times;3 convoluciones seguidos de max-pooling. VGG19 a&ntilde;ade 3 capas extra sobre VGG16.</p>
+    <pre><code><span class="cm"># PyTorch</span>
+<span class="kw">from</span> torchvision.models <span class="kw">import</span> vgg16, VGG16_Weights
+model = vgg16(weights=VGG16_Weights.IMAGENET1K_V1)
+model.classifier[6] = nn.Linear(4096, num_classes)  <span class="cm"># adaptar salida</span>
+
+<span class="cm"># Keras / TensorFlow</span>
+<span class="kw">from</span> tensorflow.keras.applications <span class="kw">import</span> VGG16
+base = VGG16(weights=<span class="str">'imagenet'</span>, include_top=False, input_shape=(224,224,3))
+base.trainable = False                                <span class="cm"># congelar base</span>
+x = layers.GlobalAveragePooling2D()(base.output)
+x = layers.Dense(256, activation=<span class="str">'relu'</span>)(x)
+out = layers.Dense(num_classes, activation=<span class="str">'softmax'</span>)(x)
+model = models.Model(inputs=base.input, outputs=out)</code></pre>
+
+    <!-- ResNet -->
+    <h3>ResNet (Residual Networks)</h3>
+    <p>Introduce <strong>conexiones residuales</strong> (skip connections) que permiten entrenar redes de hasta 152 capas sin degradaci&oacute;n. Variantes: ResNet18, 34, 50, 101, 152.</p>
+    <pre><code><span class="cm"># PyTorch</span>
+<span class="kw">from</span> torchvision.models <span class="kw">import</span> resnet50, ResNet50_Weights
+model = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
+model.fc = nn.Linear(2048, num_classes)
+
+<span class="cm"># Keras</span>
+<span class="kw">from</span> tensorflow.keras.applications <span class="kw">import</span> ResNet50
+base = ResNet50(weights=<span class="str">'imagenet'</span>, include_top=False, input_shape=(224,224,3))
+base.trainable = False
+x = layers.GlobalAveragePooling2D()(base.output)
+x = layers.Dropout(0.4)(x)
+out = layers.Dense(num_classes, activation=<span class="str">'softmax'</span>)(x)</code></pre>
+
+    <!-- YOLO -->
+    <h3>YOLO (You Only Look Once)</h3>
+    <p>Detector de objetos en tiempo real. Divide la imagen en una cuadr&iacute;cula y predice cuadros delimitadores y probabilidades en una sola pasada. &Uacute;ltima versi&oacute;n: YOLOv11 (Ultralytics).</p>
+    <pre><code><span class="cm"># Ultralytics YOLO (actualmente v11)</span>
+<span class="kw">from</span> ultralytics <span class="kw">import</span> YOLO
+
+model = YOLO(<span class="str">'yolov11n.pt'</span>)      <span class="cm"># nano, r&aacute;pido y liviano</span>
+<span class="cm"># model = YOLO('yolov11s.pt')    # small</span>
+<span class="cm"># model = YOLO('yollow-m.pt')    # medium</span>
+<span class="cm"># model = YOLO('yolov11l.pt')    # large</span>
+<span class="cm"># model = YOLO('yolov11x.pt')    # extra large</span>
+
+results = model(<span class="str">'imagen.jpg'</span>)     <span class="cm"># inferencia</span>
+results[0].show()                  <span class="cm"># mostrar resultado</span>
+results[0].save(<span class="str">'output.jpg'</span>)   <span class="cm"># guardar</span>
+
+<span class="cm"># Entrenar en dataset propio</span>
+<span class="cm"># model.train(data='coco8.yaml', epochs=100, imgsz=640)</span>
+
+<span class="cm"># Detecci&oacute;n en video</span>
+results = model(<span class="str">'video.mp4'</span>, stream=True)
+<span class="kw">for</span> r <span class="kw">in</span> results:
+    <span class="cm"># procesar cada frame</span>
+    <span class="kw">pass</span></code></pre>
+
+    <!-- SAM -->
+    <h3>SAM (Segment Anything Model)</h3>
+    <p>Modelo fundacional de Meta AI para segmentaci&oacute;n de im&aacute;genes sin entrenamiento previo. Acepta puntos, cajas o texto como prompts.</p>
+    <pre><code><span class="cm"># SAM con segment-anything (Meta)</span>
+<span class="kw">from</span> segment_anything <span class="kw">import</span> sam_model_registry, SamPredictor
+
+sam = sam_model_registry[<span class="str">'vit_h'</span>](checkpoint=<span class="str">'sam_vit_h_4b8939.pth'</span>)
+predictor = SamPredictor(sam)
+predictor.set_image(cv2.imread(<span class="str">'imagen.jpg'</span>))
+
+<span class="cm"># Segmentar por punto</span>
+masks, scores, _ = predictor.predict(
+    point_coords=np.array([[250, 300]]),
+    point_labels=np.array([1])       <span class="cm"># 1 = foreground, 0 = background</span>
+)
+
+<span class="cm"># SAM 2 (video)</span>
+<span class="cm"># from sam2.build_sam import build_sam2</span>
+<span class="cm"># from sam2.sam2_image_predictor import SAM2ImagePredictor</span>
+
+<span class="cm"># Segment Anything con HuggingFace</span>
+<span class="kw">from</span> transformers <span class="kw">import</span> SamModel, SamProcessor
+model = SamModel.from_pretrained(<span class="str">'facebook/sam-vit-huge'</span>)
+processor = SamProcessor.from_pretrained(<span class="str">'facebook/sam-vit-huge'</span>)</code></pre>
+
+    <!-- Otros modelos -->
+    <h3>DenseNet, EfficientNet, MobileNet y ViT</h3>
+    <pre><code><span class="cm"># PyTorch - torchvision.models</span>
+<span class="kw">from</span> torchvision.models <span class="kw">import</span> densenet121, efficientnet_b0, mobilenet_v3_large, vit_b_16
+
+densenet   = densenet121(weights=<span class="str">'DEFAULT'</span>)       <span class="cm"># conexiones densas</span>
+efficient  = efficientnet_b0(weights=<span class="str">'DEFAULT'</span>)    <span class="cm"># eficiencia computacional</span>
+mobilenet  = mobilenet_v3_large(weights=<span class="str">'DEFAULT'</span>) <span class="cm"># liviano para m&oacute;viles</span>
+vit        = vit_b_16(weights=<span class="str">'DEFAULT'</span>)           <span class="cm"># Vision Transformer</span>
+
+<span class="cm"># Keras</span>
+<span class="kw">from</span> tensorflow.keras.applications <span class="kw">import</span> DenseNet121, EfficientNetB0, MobileNetV3Large
+densenet   = DenseNet121(weights=<span class="str">'imagenet'</span>, include_top=False)
+efficient  = EfficientNetB0(weights=<span class="str">'imagenet'</span>, include_top=False)
+mobilenet  = MobileNetV3Large(weights=<span class="str">'imagenet'</span>, include_top=False)</code></pre>
+
+    <div class="info warn">
+      <strong>Nota:</strong> Al usar transfer learning, <strong>congela</strong> las capas pre-entrenadas
+      (<code>base.trainable = False</code>) durante las primeras &eacute;pocas y luego
+      <em>descongela</em> gradualmente para fine-tuning.
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 5. Comandos &amp; Recetas ═══ -->
+<section id="comandos">
+  <div class="container">
+    <h2>5. Comandos &uacute;tiles <span class="sub">Recetas de c&oacute;digo para el d&iacute;a a d&iacute;a</span></h2>
+
+    <h3>Dataset &amp; DataLoaders</h3>
+    <pre><code><span class="cm"># PyTorch - ImageFolder + transforms</span>
+<span class="kw">from</span> torchvision <span class="kw">import</span> datasets, transforms
+<span class="kw">from</span> torch.utils.data <span class="kw">import</span> DataLoader
+
+transform = transforms.Compose([
+    transforms.Resize(256),
+    transforms.CenterCrop(224),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485,0.456,0.406],
+                         std=[0.229,0.224,0.225])
+])
+
+dataset = datasets.ImageFolder(<span class="str">'data/'</span>, transform=transform)
+loader  = DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
+
+<span class="cm"># Keras - ImageDataGenerator</span>
+<span class="kw">from</span> tensorflow.keras.preprocessing.image <span class="kw">import</span> ImageDataGenerator
+
+datagen = ImageDataGenerator(rescale=1./255,
+                             rotation_range=20,
+                             width_shift_range=0.2,
+                             height_shift_range=0.2,
+                             horizontal_flip=True,
+                             validation_split=0.2)
+
+train_gen = datagen.flow_from_directory(<span class="str">'data/'</span>,
+                                        target_size=(224,224),
+                                        batch_size=32,
+                                        subset=<span class="str">'training'</span>)
+val_gen   = datagen.flow_from_directory(<span class="str">'data/'</span>,
+                                        target_size=(224,224),
+                                        batch_size=32,
+                                        subset=<span class="str">'validation'</span>)</code></pre>
+
+    <h3>Entrenamiento (training loop)</h3>
+    <pre><code><span class="cm"># PyTorch - loop manual</span>
+model.<span class="fn">train</span>()
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
+
+<span class="kw">for</span> epoch <span class="kw">in</span> <span class="fn">range</span>(10):
+    running_loss = 0.0
+    <span class="kw">for</span> images, labels <span class="kw">in</span> loader:
+        optimizer.zero_grad()
+        outputs = model(images)
+        loss = criterion(outputs, labels)
+        loss.backward()
+        optimizer.step()
+        running_loss += loss.item()
+    print(<span class="str">f'Epoch {epoch} loss: {running_loss/len(loader):.4f}'</span>)
+
+<span class="cm"># Keras - fit</span>
+model.<span class="fn">fit</span>(train_gen, validation_data=val_gen, epochs=10)
+
+<span class="cm"># Keras - con early stopping y checkpoint</span>
+<span class="kw">from</span> tensorflow.keras.callbacks <span class="kw">import</span> EarlyStopping, ModelCheckpoint
+
+callbacks = [
+    EarlyStopping(patience=5, restore_best_weights=True),
+    ModelCheckpoint(<span class="str">'best_model.keras'</span>, save_best_only=True)
+]
+model.<span class="fn">fit</span>(train_gen, validation_data=val_gen,
+          epochs=50, callbacks=callbacks)</code></pre>
+
+    <h3>Inferencia &amp; visualizaci&oacute;n</h3>
+    <pre><code><span class="cm"># Cargar modelo guardado y predecir</span>
+<span class="cm"># PyTorch</span>
+model.<span class="fn">load_state_dict</span>(torch.load(<span class="str">'modelo.pth'</span>))
+model.<span class="fn">eval</span>()
+<span class="kw">with</span> torch.no_grad():
+    pred = model(imagen_tensor)
+    clase = pred.argmax(dim=1).item()
+
+<span class="cm"># Keras</span>
+model = models.load_model(<span class="str">'best_model.keras'</span>)
+pred = model.predict(imagen_array)
+clase = pred.argmax(axis=1)[0]
+
+<span class="cm"># Visualizar heatmap de activaci&oacute;n (Grad-CAM aproximado)</span>
+<span class="cm"># pip install grad-cam</span>
+<span class="kw">from</span> pytorch_grad_cam <span class="kw">import</span> GradCAM
+<span class="kw">from</span> pytorch_grad_cam.utils.image <span class="kw">import</span> show_cam_on_image
+
+cam = GradCAM(model=model, target_layers=[model.layer4[-1]])
+grayscale_cam = cam(input_tensor=images)
+visualization = show_cam_on_image(img_rgb/255., grayscale_cam[0])</code></pre>
+
+    <h3>Exportaci&oacute;n: ONNX, TorchScript, TensorRT</h3>
+    <pre><code><span class="cm"># PyTorch - exportar a ONNX</span>
+dummy = torch.randn(1, 3, 224, 224)
+torch.onnx.export(model, dummy, <span class="str">'modelo.onnx'</span>,
+                  input_names=[<span class="str">'input'</span>], output_names=[<span class="str">'output'</span>])
+
+<span class="cm"># Keras - convertir a TensorFlow Lite</span>
+converter = tf.lite.TFLiteConverter.from_keras_model(model)
+tflite_model = converter.convert()
+<span class="kw">with</span> open(<span class="str">'modelo.tflite'</span>, <span class="str">'wb'</span>) <span class="kw">as</span> f:
+    f.write(tflite_model)
+
+<span class="cm"># TensorRT (NVIDIA) - optimizaci&oacute;n para GPU</span>
+<span class="cm"># trtexec --onnx=modelo.onnx --saveEngine=modelo.trt --fp16</span></code></pre>
+
+    <h3>Tabla comparativa de modelos</h3>
+    <table>
+      <thead>
+        <tr><th>Modelo</th><th>A&ntilde;o</th><th>Params</th><th>Uso principal</th><th>Framework</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>VGG16</td><td>2014</td><td>138M</td><td>Clasificaci&oacute;n, transfer learning</td><td>PyTorch / Keras</td></tr>
+        <tr><td>VGG19</td><td>2014</td><td>144M</td><td>Clasificaci&oacute;n, transfer learning</td><td>PyTorch / Keras</td></tr>
+        <tr><td>ResNet50</td><td>2015</td><td>26M</td><td>Clasificaci&oacute;n, backbone</td><td>PyTorch / Keras</td></tr>
+        <tr><td>EfficientNet-B0</td><td>2019</td><td>5.3M</td><td>Clasificaci&oacute;n eficiente</td><td>PyTorch / Keras</td></tr>
+        <tr><td>MobileNetV3</td><td>2019</td><td>2.5-5.4M</td><td>Dispositivos m&oacute;viles</td><td>PyTorch / Keras</td></tr>
+        <tr><td>ViT-B/16</td><td>2020</td><td>86M</td><td>Clasificaci&oacute;n (Transformer)</td><td>PyTorch / Keras</td></tr>
+        <tr><td>YOLOv11</td><td>2024</td><td>2.6-56.9M</td><td>Detecci&oacute;n en tiempo real</td><td>Ultralytics</td></tr>
+        <tr><td>SAM ViT-H</td><td>2023</td><td>637M</td><td>Segmentaci&oacute;n universal</td><td>segment-anything</td></tr>
+        <tr><td>DINOv2</td><td>2023</td><td>1.1B</td><td>Features visuales (self-supervised)</td><td>torch.hub</td></tr>
+        <tr><td>CLIP</td><td>2021</td><td>428M</td><td>Zero-shot visi&oacute;n-lenguaje</td><td>openai/CLIP</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 6. Recursos ═══ -->
+<section id="recursos">
+  <div class="container">
+    <h2>6. Instalaci&oacute;n &amp; Recursos <span class="sub">Entorno listo en minutos</span></h2>
+
+    <h3>Entorno de trabajo</h3>
+    <pre><code><span class="cm"># Crear entorno virtual e instalar dependencias</span>
+python -m venv cv_env
+.\cv_env\Scripts\activate           <span class="cm"># Windows</span>
+<span class="cm"># source cv_env/bin/activate        # Linux / macOS</span>
+
+pip install --upgrade pip
+pip install opencv-python            <span class="cm"># OpenCV</span>
+pip install torch torchvision        <span class="cm"># PyTorch</span>
+pip install tensorflow               <span class="cm"># Keras / TensorFlow</span>
+pip install ultralytics              <span class="cm"># YOLO</span>
+pip install segment-anything         <span class="cm"># SAM</span>
+pip install transformers             <span class="cm"># HuggingFace (SAM, CLIP, DINOv2)</span>
+pip install matplotlib seaborn       <span class="cm"># visualizaci&oacute;n</span>
+pip install jupyter                  <span class="cm"># notebooks</span></code></pre>
+
+    <h3>Referencias &uacute;tiles</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>OpenCV Docs</h4>
+        <p>docs.opencv.org &mdash; documentaci&oacute;n oficial con tutoriales para todos los m&oacute;dulos.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>PyTorch Vision</h4>
+        <p>pytorch.org/vision &mdash; modelos, datasets y transforms listos para usar.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>Keras Applications</h4>
+        <p>keras.io/api/applications &mdash; modelos pre-entrenados en Keras.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>Ultralytics Docs</h4>
+        <p>docs.ultralytics.com &mdash; gu&iacute;a completa de YOLO, desde entrenamiento hasta despliegue.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>Segment Anything</h4>
+        <p>segment-anything.com &mdash; demo interactiva y paper de SAM de Meta AI.</p>
+      </div>
+      <div class="card">
+        <div class="icon">&#8627;</div>
+        <h4>Papers With Code</h4>
+        <p>paperswithcode.com/area/computer-vision &mdash; estado del arte en visi&oacute;n.</p>
+      </div>
+    </div>
+
+    <div class="info">
+      <strong>Streamlit + OpenCV:</strong> si quieres desplegar tus proyectos de visi&oacute;n
+      como aplicaciones web interactivas, usa <code>streamlit run app.py</code> combinando
+      <code>cv2</code> y <code>st.image()</code> para prototipar r&aacute;pido.
+    </div>
+  </div>
+</section>
+
+<!-- ═══ footer ═══ -->
+<footer>
+  <div class="container">
+    Procesamiento de Im&aacute;genes &middot; Visi&oacute;n Computacional &middot; Deep Learning &mdash;
+    Material de estudio basado en el curso OpenCV + Streamlit
+  </div>
+</footer>
+
+</body>
+</html>
